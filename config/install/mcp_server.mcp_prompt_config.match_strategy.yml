@@ -12,10 +12,25 @@ arguments:
     machine_name: opponent_type
     description: 'Type of opponent (baseline grinder, serve-and-volley, aggressive baseliner, all-court player)'
     required: true
+    completion_providers:
+      - plugin_id: static_list
+        configuration:
+          values:
+            - 'baseline grinder'
+            - serve-and-volley
+            - 'aggressive baseliner'
+            - 'all-court player'
   - label: 'Court Surface'
     machine_name: court_surface
     description: 'Court surface (hard, clay, grass)'
     required: true
+    completion_providers:
+      - plugin_id: static_list
+        configuration:
+          values:
+            - hard
+            - clay
+            - grass
   - label: 'Player Strengths'
     machine_name: player_strengths
     description: 'Your main strengths as a player'

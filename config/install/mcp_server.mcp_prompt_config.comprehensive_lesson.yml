@@ -12,6 +12,14 @@ arguments:
     machine_name: lesson_focus
     description: 'Primary focus of the lesson (groundstrokes, net play, serving, returns)'
     required: true
+    completion_providers:
+      - plugin_id: static_list
+        configuration:
+          values:
+            - groundstrokes
+            - 'net play'
+            - serving
+            - returns
   - label: 'Duration'
     machine_name: duration
     description: 'Lesson duration in minutes'

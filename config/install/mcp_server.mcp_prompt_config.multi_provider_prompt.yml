@@ -17,6 +17,9 @@ arguments:
         configuration:
           values:
             - 'baseline grinder'
+            - serve-and-volley
+            - 'aggressive baseliner'
+            - 'all-court player'
       - plugin_id: entity_query
         configuration:
           entity_type: node

@@ -12,10 +12,24 @@ arguments:
     machine_name: skill_level
     description: 'Player skill level (beginner, intermediate, advanced)'
     required: true
+    completion_providers:
+      - plugin_id: static_list
+        configuration:
+          values:
+            - beginner
+            - intermediate
+            - advanced
   - label: 'Surface'
     machine_name: surface
     description: 'Court surface type (clay, grass, hard)'
     required: false
+    completion_providers:
+      - plugin_id: static_list
+        configuration:
+          values:
+            - clay
+            - grass
+            - hard
 messages:
   - role: user
     content:

@@ -12,6 +12,14 @@ arguments:
     machine_name: topic
     description: 'Specific tennis topic (strategy, technique, fitness, mental game)'
     required: true
+    completion_providers:
+      - plugin_id: static_list
+        configuration:
+          values:
+            - strategy
+            - technique
+            - fitness
+            - 'mental game'
 messages:
   - role: user
     content:

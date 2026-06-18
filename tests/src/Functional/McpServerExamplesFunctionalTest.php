@@ -63,6 +63,7 @@ final class McpServerExamplesFunctionalTest extends BrowserTestBase {
     $this->assertPluginDiscovery();
     $this->assertPromptsAvailable();
     $this->assertToolsAvailable();
+    $this->assertPromptArgumentCompletions();
     $this->assertContentEntityResourceRoundTrip();
   }
 
@@ -108,6 +109,92 @@ final class McpServerExamplesFunctionalTest extends BrowserTestBase {
     $cp_definitions = $cp_manager->getDefinitions();
     $this->assertArrayHasKey('entity_query', $cp_definitions);
     $this->assertArrayHasKey('static_list', $cp_definitions);
+  }
+
+  /**
+   * Prompt arguments with known option sets offer completions.
+   */
+  private function assertPromptArgumentCompletions(): void {
+    $session_id = $this->initializeMcpSession();
+
+    $cases = [
+      [
+        'prompt' => 'comprehensive_lesson',
+        'argument' => 'lesson_focus',
+        'values' => ['groundstrokes', 'net play', 'serving', 'returns'],
+      ],
+      [
+        'prompt' => 'match_strategy',
+        'argument' => 'opponent_type',
+        'values' => [
+          'baseline grinder',
+          'serve-and-volley',
+          'aggressive baseliner',
+          'all-court player',
+        ],
+      ],
+      [
+        'prompt' => 'match_strategy',
+        'argument' => 'court_surface',
+        'values' => ['hard', 'clay', 'grass'],
+      ],
+      [
+        'prompt' => 'multi_provider_prompt',
+        'argument' => 'opponent_type',
+        'values' => [
+          'baseline grinder',
+          'serve-and-volley',
+          'aggressive baseliner',
+          'all-court player',
+        ],
+      ],
+      [
+        'prompt' => 'tennis_resources',
+        'argument' => 'topic',
+        'values' => ['strategy', 'technique', 'fitness', 'mental game'],
+      ],
+      [
+        'prompt' => 'tennis_tip_basic',
+        'argument' => 'skill_level',
+        'values' => ['beginner', 'intermediate', 'advanced'],
+      ],
+      [
+        'prompt' => 'tennis_tip_basic',
+        'argument' => 'focus_area',
+        'values' => ['serve', 'forehand', 'backhand', 'volley', 'footwork'],
+      ],
+      [
+        'prompt' => 'test_with_args',
+        'argument' => 'skill_level',
+        'values' => ['beginner', 'intermediate', 'advanced'],
+      ],
+      [
+        'prompt' => 'test_with_args',
+        'argument' => 'surface',
+        'values' => ['clay', 'grass', 'hard'],
+      ],
+    ];
+
+    foreach ($cases as $index => $case) {
+      $body = $this->callMcp('completion/complete', [
+        'ref' => [
+          'type' => 'ref/prompt',
+          'name' => $case['prompt'],
+        ],
+        'argument' => [
+          'name' => $case['argument'],
+          'value' => '',
+        ],
+        'context' => [
+          'arguments' => [],
+        ],
+      ], 500 + $index, $session_id);
+
+      $completion = $body['result']['completion'];
+      $this->assertSame($case['values'], $completion['values']);
+      $this->assertSame(count($case['values']), $completion['total']);
+      $this->assertFalse($completion['hasMore']);
+    }
   }
 
   /**
