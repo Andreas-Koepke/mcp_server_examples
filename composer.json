@@ -1,0 +1,10 @@
+{
+    "name": "drupal/mcp_server_examples",
+    "type": "drupal-module",
+    "description": "Example plugins for the MCP Server Drupal module.",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "drupal/core": "^10 || ^11",
+        "drupal/mcp_server": "^2.0@alpha"
+    }
+}

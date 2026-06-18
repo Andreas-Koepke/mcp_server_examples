@@ -38,9 +38,6 @@ final class ResourceTemplateProviderSystemTest extends KernelTestBase {
     'field',
     'text',
     'filter',
-    'tool',
-    'simple_oauth',
-    'consumers',
     'file',
     'image',
     'options',
@@ -69,17 +66,12 @@ final class ResourceTemplateProviderSystemTest extends KernelTestBase {
     $this->installEntitySchema('user');
     $this->installEntitySchema('node');
     $this->installEntitySchema('file');
-    $this->installEntitySchema('consumer');
-    $this->installEntitySchema('oauth2_scope');
-    $this->installEntitySchema('oauth2_token');
     $this->installSchema('node', ['node_access']);
     $this->installConfig([
       'node',
       'jsonapi',
       'filter',
       'system',
-      'simple_oauth',
-      'tool',
     ]);
 
     NodeType::create([

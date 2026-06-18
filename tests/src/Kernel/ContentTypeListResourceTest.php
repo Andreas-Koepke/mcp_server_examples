@@ -36,7 +36,6 @@ final class ContentTypeListResourceTest extends KernelTestBase {
     'field',
     'text',
     'filter',
-    'tool',
     'mcp_server',
     'mcp_server_examples',
   ];
