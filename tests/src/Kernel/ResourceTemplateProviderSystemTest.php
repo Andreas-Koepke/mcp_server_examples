@@ -7,6 +7,7 @@ namespace Drupal\Tests\mcp_server_examples\Kernel;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\mcp_server\Definition\ResourceTemplateProviderDefinition;
 use Drupal\mcp_server\Resource\CacheableResourceContent;
+use Drupal\mcp_server_examples\Plugin\ArgumentCompletionProvider\EntityQueryCompletionProvider;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
 use Drupal\user\Entity\Role;
@@ -183,6 +184,25 @@ final class ResourceTemplateProviderSystemTest extends KernelTestBase {
       'application/vnd.api+json',
       $node_resource['mimeType'],
     );
+
+    $completion_providers = $plugin->getCompletionProviders(
+      'drupal://entity/node/{nid}',
+    );
+    $this->assertSame(
+      [
+        'nid' => [
+          [
+            'plugin_id' => 'entity_query',
+            'configuration' => [
+              'entity_type' => 'node',
+              'bundle' => '',
+              'result_format' => EntityQueryCompletionProvider::RESULT_FORMAT_LABEL_AND_ID,
+            ],
+          ],
+        ],
+      ],
+      $completion_providers,
+    );
   }
 
   /**
@@ -257,10 +277,17 @@ final class ResourceTemplateProviderSystemTest extends KernelTestBase {
     $plugin = $this->resourceTemplateProviderManager
       ->createInstance('content_entity');
     $content = $plugin->getResourceContent(
-      "drupal://entity/node/{$node->id()}",
+      sprintf(
+        'drupal://entity/node/Test JSON:API Node (%s)',
+        $node->id(),
+      ),
     );
 
     $this->assertInstanceOf(CacheableResourceContent::class, $content);
+    $this->assertSame(
+      "drupal://entity/node/{$node->id()}",
+      $content->content['uri'],
+    );
     $this->assertNotEmpty($content->metadata->getCacheTags(),
       'Entity cache tags are present in DTO metadata');
 

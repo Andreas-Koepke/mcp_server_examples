@@ -22,6 +22,10 @@ mcp_server.completion_provider.entity_query:
       type: string
       label: 'Bundle'
       nullable: true
+    result_format:
+      type: string
+      label: 'Result Format'
+      nullable: true
 
 mcp_server.resource_template_provider.content_entity:
   type: mapping

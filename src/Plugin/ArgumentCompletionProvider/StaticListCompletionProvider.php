@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Drupal\mcp_server_examples\Plugin\PromptArgumentCompletionProvider;
+namespace Drupal\mcp_server_examples\Plugin\ArgumentCompletionProvider;
 
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
-use Drupal\mcp_server\Attribute\PromptArgumentCompletionProvider;
-use Drupal\mcp_server\Plugin\PromptArgumentCompletionProviderBase;
+use Drupal\mcp_server\Attribute\ArgumentCompletionProvider;
+use Drupal\mcp_server\Plugin\ArgumentCompletionProviderBase;
 
 /**
  * Provides completions from a static list of values.
  */
-#[PromptArgumentCompletionProvider(
+#[ArgumentCompletionProvider(
   id: 'static_list',
   label: new TranslatableMarkup('Static list'),
   description: new TranslatableMarkup('Provides completions from a static list of values configured per argument.'),
 )]
-final class StaticListCompletionProvider extends PromptArgumentCompletionProviderBase {
+final class StaticListCompletionProvider extends ArgumentCompletionProviderBase {
 
   /**
    * {@inheritdoc}

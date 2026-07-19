@@ -27,3 +27,7 @@ include:
 #   SKIP_ESLINT: '1'
 #   OPT_IN_TEST_NEXT_MAJOR: '1'
 #   _CURL_TEMPLATES_REF: 'main'
+
+.composer-base:
+  before_script:
+    - bash $CI_PROJECT_DIR/.gitlab-ci/composer-require-mcp-server.sh

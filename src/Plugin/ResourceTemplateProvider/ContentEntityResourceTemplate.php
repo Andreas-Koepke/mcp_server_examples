@@ -24,6 +24,7 @@ use Drupal\jsonapi\ResourceType\ResourceTypeRepositoryInterface;
 use Drupal\mcp_server\Attribute\ResourceTemplateProvider;
 use Drupal\mcp_server\Plugin\ResourceTemplateProviderBase;
 use Drupal\mcp_server\Resource\CacheableResourceContent;
+use Drupal\mcp_server_examples\Plugin\ArgumentCompletionProvider\EntityQueryCompletionProvider;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 use Symfony\Component\Serializer\SerializerInterface;
@@ -209,12 +210,38 @@ final class ContentEntityResourceTemplate extends ResourceTemplateProviderBase i
 
   /**
    * {@inheritdoc}
+   */
+  public function getCompletionProviders(string $uri_template): array {
+    if (!preg_match(
+      '#^drupal://entity/([^/]+)/\{(\w+)\}$#',
+      $uri_template,
+      $matches,
+    )) {
+      return [];
+    }
+
+    return [
+      $matches[2] => [
+        [
+          'plugin_id' => 'entity_query',
+          'configuration' => [
+            'entity_type' => $matches[1],
+            'bundle' => '',
+            'result_format' => EntityQueryCompletionProvider::RESULT_FORMAT_LABEL_AND_ID,
+          ],
+        ],
+      ],
+    ];
+  }
+
+  /**
+   * {@inheritdoc}
    *
    * @return \Drupal\mcp_server\Resource\CacheableResourceContent|null
    *   The resource content or NULL.
    */
   public function getResourceContent(string $uri): ?CacheableResourceContent {
-    $parsed = $this->parseUri($uri);
+    $parsed = $this->parseEntityUri($uri);
     if ($parsed === NULL) {
       return NULL;
     }
@@ -295,7 +322,11 @@ final class ContentEntityResourceTemplate extends ResourceTemplateProviderBase i
       }
 
       $payload = [
-        'uri' => $uri,
+        'uri' => sprintf(
+          'drupal://entity/%s/%s',
+          $entity_type,
+          $entity_id,
+        ),
         'mimeType' => 'application/vnd.api+json',
         'text' => json_encode($normalized, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
       ];
@@ -311,7 +342,7 @@ final class ContentEntityResourceTemplate extends ResourceTemplateProviderBase i
    * {@inheritdoc}
    */
   public function checkAccess(string $uri, AccountInterface $account): AccessResultInterface {
-    $parsed = $this->parseUri($uri);
+    $parsed = $this->parseEntityUri($uri);
     if ($parsed === NULL) {
       return AccessResult::forbidden('Invalid URI format');
     }
@@ -354,6 +385,34 @@ final class ContentEntityResourceTemplate extends ResourceTemplateProviderBase i
 
     // Delegate to entity access system, preserving cache metadata.
     return $entity->access('view', $account, TRUE);
+  }
+
+  /**
+   * Parses an entity URI and extracts an ID from a decorated completion.
+   *
+   * MCP completion values cannot carry separate labels and submitted values,
+   * so clients insert the displayed "Label (ID)" value into the URI. Normalize
+   * that final segment before entity access and loading.
+   *
+   * @param string $uri
+   *   The expanded entity resource URI.
+   *
+   * @return array{entity_type: string, entity_id: string}|null
+   *   The parsed entity type and normalized entity ID, or NULL.
+   */
+  private function parseEntityUri(string $uri): ?array {
+    $parsed = $this->parseUri($uri);
+    if ($parsed === NULL) {
+      return NULL;
+    }
+
+    $entity_id = rawurldecode($parsed['entity_id']);
+    if (preg_match('/^.+ \(([^()]*)\)$/u', $entity_id, $matches)) {
+      $entity_id = $matches[1];
+    }
+
+    $parsed['entity_id'] = $entity_id;
+    return $parsed;
   }
 
 }

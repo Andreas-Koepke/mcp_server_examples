@@ -53,6 +53,7 @@ final class McpServerExamplesFunctionalTest extends BrowserTestBase {
       'access mcp server resources',
       'access mcp server prompts',
       'access mcp server tools',
+      'access user profiles',
     ]);
   }
 
@@ -105,7 +106,7 @@ final class McpServerExamplesFunctionalTest extends BrowserTestBase {
     $this->assertArrayHasKey('content_entity', $rt_definitions);
 
     // Verify completion provider plugin manager discovers both providers.
-    $cp_manager = \Drupal::service('plugin.manager.mcp_server.prompt_argument_completion_provider');
+    $cp_manager = \Drupal::service('plugin.manager.mcp_server.argument_completion_provider');
     $cp_definitions = $cp_manager->getDefinitions();
     $this->assertArrayHasKey('entity_query', $cp_definitions);
     $this->assertArrayHasKey('static_list', $cp_definitions);
@@ -216,8 +217,32 @@ final class McpServerExamplesFunctionalTest extends BrowserTestBase {
 
     $session_id = $this->initializeMcpSession();
 
+    $template_uri = 'drupal://entity/node/{nid}';
+    $completion_body = $this->callMcp('completion/complete', [
+      'ref' => [
+        'type' => 'ref/resource',
+        'uri' => $template_uri,
+      ],
+      'argument' => [
+        'name' => 'nid',
+        'value' => 'Test',
+      ],
+      'context' => [
+        'arguments' => [],
+      ],
+    ], 2, $session_id);
+
+    $completion_value = sprintf('Test Node (%s)', $node->id());
+    $completion = $completion_body['result']['completion'];
+    $this->assertSame([$completion_value], $completion['values']);
+    $this->assertSame(1, $completion['total']);
+    $this->assertFalse($completion['hasMore']);
+
+    $requested_node_uri = 'drupal://entity/node/' . rawurlencode(
+      $completion['values'][0],
+    );
     $body = $this->callMcp('resources/read', [
-      'uri' => 'drupal://entity/node/' . $node->id(),
+      'uri' => $requested_node_uri,
     ], 1, $session_id);
 
     $this->assertArrayHasKey('result', $body);
@@ -225,7 +250,7 @@ final class McpServerExamplesFunctionalTest extends BrowserTestBase {
     $this->assertNotEmpty($body['result']['contents']);
 
     $content = $body['result']['contents'][0];
-    $this->assertEquals('drupal://entity/node/' . $node->id(), $content['uri']);
+    $this->assertSame($requested_node_uri, $content['uri']);
     $this->assertEquals('application/vnd.api+json', $content['mimeType']);
     $this->assertArrayHasKey('text', $content);
 
@@ -233,6 +258,44 @@ final class McpServerExamplesFunctionalTest extends BrowserTestBase {
     $this->assertArrayHasKey('data', $json_api_data);
     $this->assertEquals('node--article', $json_api_data['data']['type']);
     $this->assertEquals($node->uuid(), $json_api_data['data']['id']);
+
+    $user = $this->drupalCreateUser([], 'Completion User');
+    $user_completion_body = $this->callMcp('completion/complete', [
+      'ref' => [
+        'type' => 'ref/resource',
+        'uri' => 'drupal://entity/user/{uid}',
+      ],
+      'argument' => [
+        'name' => 'uid',
+        'value' => 'Completion',
+      ],
+      'context' => [
+        'arguments' => [],
+      ],
+    ], 3, $session_id);
+
+    $user_completion_value = sprintf('Completion User (%s)', $user->id());
+    $user_completion = $user_completion_body['result']['completion'];
+    $this->assertSame(
+      [$user_completion_value],
+      $user_completion['values'],
+    );
+    $this->assertSame(1, $user_completion['total']);
+    $this->assertFalse($user_completion['hasMore']);
+
+    $requested_user_uri = 'drupal://entity/user/' . rawurlencode(
+      $user_completion['values'][0],
+    );
+    $user_body = $this->callMcp('resources/read', [
+      'uri' => $requested_user_uri,
+    ], 4, $session_id);
+
+    $this->assertArrayHasKey('result', $user_body);
+    $user_content = $user_body['result']['contents'][0];
+    $this->assertSame($requested_user_uri, $user_content['uri']);
+    $user_data = Json::decode($user_content['text']);
+    $this->assertSame('user--user', $user_data['data']['type']);
+    $this->assertSame($user->uuid(), $user_data['data']['id']);
   }
 
   /**

@@ -31,6 +31,11 @@ Enabling this module ships two tool plugins that demonstrate the
 - **ContentEntityResourceTemplate** (`content_entity`): Exposes Drupal content
   entities (Nodes, Users, Taxonomy Terms, etc.) as MCP resources. It uses
   JSON:API serialization to provide a structured representation of the entities.
+  Entity ID arguments autocomplete as `Label (ID)` and are normalized to the
+  ID before entity access and loading. Label matching uses Drupal's entity
+  reference selection handler, so entity-specific behavior such as Node titles
+  and User display names is respected. Suggestions and reads require view
+  access; User resources require the `access user profiles` permission.
   - **URI Pattern**: `drupal://entity/{entity_type}/{entity_id}`
   - **Example**: `drupal://entity/node/1`
 
@@ -47,14 +52,15 @@ module install via `config/install/mcp_server.resource_template_providers.yml`.
 The `content_type_list` resource provider is enabled automatically on module
 install via `config/install/mcp_server.resource_providers.yml`.
 
-### Prompt Argument Completion Providers
+### Argument Completion Providers
 
 These providers help AI assistants by providing autocomplete suggestions for
-prompt arguments.
+prompt arguments and resource URI variables.
 
 - **EntityQueryCompletionProvider** (`entity_query`): Provides autocomplete
   suggestions by querying Drupal entities. It can be configured to filter by
-  entity type and bundle.
+  entity type and bundle, and to return canonical URLs or `Label (entity ID)`
+  values.
 - **StaticListCompletionProvider** (`static_list`): Provides autocomplete
   suggestions from a static, hardcoded list of values defined in the plugin
   configuration.
