@@ -4,7 +4,7 @@
     "description": "Example plugins for the MCP Server Drupal module.",
     "license": "GPL-2.0-or-later",
     "require": {
-        "drupal/core": "^10 || ^11",
-        "drupal/mcp_server": "^2.0@alpha"
+        "drupal/mcp_server": "^2.0@alpha",
+        "drupal/core": "^10.1 || ^11 || ^12"
     }
 }
