@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\mcp_server_examples\Kernel;
 
+use PHPUnit\Framework\Attributes\Group;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\mcp_server\Definition\ResourceTemplateProviderDefinition;
 use Drupal\mcp_server\Resource\CacheableResourceContent;
@@ -23,6 +24,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group mcp_server_examples
  */
 #[RunTestsInSeparateProcesses]
+#[Group('mcp_server_examples')]
 final class ResourceTemplateProviderSystemTest extends KernelTestBase {
 
   /**

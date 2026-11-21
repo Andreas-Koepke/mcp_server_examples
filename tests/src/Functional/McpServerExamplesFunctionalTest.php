@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\mcp_server_examples\Functional;
 
+use Drupal\Component\Utility\DeprecationHelper;
+use Drupal\user\Entity\Role;
 use Drupal\Component\Serialization\Json;
 use Drupal\Tests\BrowserTestBase;
 use PHPUnit\Framework\Attributes\Group;
@@ -47,14 +49,21 @@ final class McpServerExamplesFunctionalTest extends BrowserTestBase {
 
     $this->container = \Drupal::getContainer();
 
-    user_role_grant_permissions('anonymous', [
+    DeprecationHelper::backwardsCompatibleCall(\Drupal::VERSION, '11.5.0', fn() => Role::loadOverrideFree('anonymous')?->grantPermissions([
       'access content',
       'access mcp server',
       'access mcp server resources',
       'access mcp server prompts',
       'access mcp server tools',
       'access user profiles',
-    ]);
+    ])?->save(), fn() => user_role_grant_permissions('anonymous', [
+      'access content',
+      'access mcp server',
+      'access mcp server resources',
+      'access mcp server prompts',
+      'access mcp server tools',
+      'access user profiles',
+    ]));
   }
 
   /**

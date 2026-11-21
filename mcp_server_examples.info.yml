@@ -2,7 +2,7 @@ name: 'MCP Server Examples'
 type: module
 description: 'Provides example resource template and completion provider plugins for MCP Server.'
 package: 'MCP'
-core_version_requirement: ^10 || ^11
+core_version_requirement: ^10.1 || ^11 || ^12
 dependencies:
   - mcp_server:mcp_server (>=2.0.0-alpha1)
   - drupal:jsonapi
